@@ -13,7 +13,7 @@ checkpointed, so after a disconnect you rerun the same cell and it carries on.
 !git clone -b belebele https://github.com/IndigoShark33/tokenizer-fewshot-study.git
 %cd tokenizer-fewshot-study
 !pip -q install datasets
-!python -m pytest -q tests          # expect 26 passed
+!python -m pytest -q tests          # expect 36 passed
 ```
 
 Keep results on Drive so a disconnect loses nothing:

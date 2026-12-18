@@ -16,6 +16,7 @@ analysis.py         # seed averaging, z-scoring, Spearman + bootstrap CI + parti
                     # scale table, seen/unseen table, per-benchmark check, intercorrelations,
                     # reverse partials, power table, byte-premium control
 sum_robustness.py   # 0-shot rerun of both 7B models with SUMMED (not averaged) log-prob scoring
+rerun_tr.py         # v5: redoes only the Turkish XCOPA scores with Turkish lowercasing (I to ı, İ to i), into results_v3/
 seam_check.py       # how often v1's prompt/option boundary dropped an option token (CPU only)
 figures.py          # the paper's two figures, computed from the result files
 tests/              # tests for common.py on toy tokenizers (no downloads)
@@ -45,6 +46,7 @@ What changed, and why:
 5. `python sweep.py` (GPU; resumable, every score checkpoints to `results_v2/` as it completes)
 6. `python sum_robustness.py` (robustness check, 0-shot summed scoring, both 7B models)
 7. `python analysis.py`, then `python figures.py`
+8. v5 Turkish casing fix: `python rerun_tr.py` (GPU, about 30 minutes on an A100; copies `results_v2/` to `results_v3/` and redoes only the Turkish XCOPA scores), then `RESULTS_DIR=results_v3 python analysis.py` and `RESULTS_DIR=results_v3 python figures.py`
 
 Settings (environment variables): `RESULTS_DIR` (default `results_v2`; `RESULTS_DIR=results` analyses the v1 files); `XSC_N` (default `500`, the first 500 XStoryCloze eval items; `all` uses the full split and roughly doubles GPU time); `HF_TOKEN` (optional; every model and dataset is public).
 
