@@ -1,16 +1,16 @@
 # Which Tokenizer Metric Predicts Few-Shot Performance Across Languages?
 
-Code and results for the paper (Roy Seligman, Pioneer Academics NLP Research Concentration, mentored by Prof. Fatma Tarlaci, July 2026).
+Code and results for the paper.
 
-**Summary (v1, July 2026):** Across 8 models (XGLM 564M-7.5B, BLOOM 560m-7b1), 2 benchmarks (XCOPA, XStoryCloze), and 21 language conditions with 5 prompt seeds per result, tokenization metrics (fertility, STRR, premium, vocabulary usage) significantly predict few-shot accuracy at scale, but no metric survives controlling for each language's share of training data, fertility and STRR prove empirically redundant (rho <= -0.93), the link tracks task capability, and languages absent from training stay at chance regardless of scale.
+**Summary (v1, July 2026):** Across 8 models (XGLM 564M-7.5B, BLOOM 560m-7b1), 2 benchmarks (XCOPA, XStoryCloze), and 21 language conditions with 5 prompt seeds per 4-shot result, tokenization metrics (fertility, STRR, premium, vocabulary usage) significantly predict few-shot accuracy at scale, but no metric survives controlling for each language's share of training data, fertility and STRR prove empirically redundant (rho <= -0.93), the link tracks task capability, and languages absent from training stay at chance regardless of scale.
 
-**Version 2 (November 2026), after fixing the scoring seam and rerunning all eight models:** no tokenizer metric stays significant once training-data share is controlled and multiple tests are corrected for; XGLM's byte premium comes closest (partial rho = -0.51, permutation p = .043 at 0-shot, not significant after Bonferroni). XGLM's smallest model now shows a weak, non-significant link, and in BLOOM, data share keeps its effect against every metric. Full output: `results_v2/analysis_v2.txt`.
+**Version 2 (November 2026), after fixing the scoring seam and rerunning all eight models:** no tokenizer metric stays significant once training-data share is controlled and multiple tests are corrected for; XGLM's tokenization premium comes closest (partial rho = -0.51, permutation p = .043 at 0-shot, not significant after Bonferroni). XGLM's smallest model now shows a weak, non-significant link, and in BLOOM, data share keeps most of its association with accuracy when any one metric is controlled. Full output: `results_v2/analysis_v2.txt`.
 
 ## Repository layout
 
 ```
 common.py           # shared helpers: prompt/option split, scoring, in-context word counts, COPA template
-sweep.py            # main evaluation harness: 8 models x 2 benchmarks x {0,4}-shot x 5 seeds, checkpointed
+sweep.py            # main evaluation harness: 8 models x 2 benchmarks (+ English COPA) x {0,4}-shot, 5 seeds at 4-shot, checkpointed
 metrics_flores.py   # fertility / STRR / premium / vocab_use on FLORES-200; writes metrics.csv, proportions.csv, byte_premium.csv
 analysis.py         # seed averaging, z-scoring, Spearman + bootstrap CI + partial Spearman + permutation p,
                     # scale table, seen/unseen table, per-benchmark check, intercorrelations,
