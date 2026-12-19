@@ -1,7 +1,8 @@
 """Robustness check: rerun 0-shot for both 7B models with SUMMED (not averaged) log-probability scoring.
 Averaging normalizes by candidate token length, which is what fertility measures; this checks whether
 the correlation pattern depends on that normalization. Deterministic (no seeds). Output: {RESULTS_DIR}/{tag}_sum0.json.
-v2 (Nov 2026): same scorer as sweep.py (common.score with reduce="sum"); results_v2/ by default."""
+v2 (Nov 2026): same scorer as sweep.py (common.score with reduce="sum"); results_v2/ by default.
+v5 (Dec 2026): XCOPA answers lowercased with the language's own rules (Turkish only changes; see rerun_tr.py)."""
 import torch, json, os
 from datasets import load_dataset
 from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -29,8 +30,8 @@ def score_sum(tok, mdl, prompt, option):
 def run_xcopa(tok, mdl, lang):
     test = list(load_dataset("cambridgeltl/xcopa", lang)["test"]); c = 0
     for it in test:
-        p, c1 = copa_text(it["premise"], it["question"], it["choice1"])
-        _, c2 = copa_text(it["premise"], it["question"], it["choice2"])
+        p, c1 = copa_text(it["premise"], it["question"], it["choice1"], lang)
+        _, c2 = copa_text(it["premise"], it["question"], it["choice2"], lang)
         c += int((0 if score_sum(tok,mdl,p,c1) > score_sum(tok,mdl,p,c2) else 1) == it["label"])
     return round(c/len(test)*100, 2)
 

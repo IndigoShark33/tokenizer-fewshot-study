@@ -10,6 +10,8 @@ v2 (Nov 2026) changes, each tested in tests/test_common.py:
 v5 (Dec 2026), for belebele.py, also tested there:
   - score_options: score() for several options in one padded batch; returns sums and token counts.
   - score_letters: the log-probability of each single-token label (" A" ... " D") from one pass.
+  - copa_text(lang) and lower_first: Turkish answers are lowercased with Turkish rules (I to ı, İ to i).
+    Every other language gets exactly the strings it got before. Tested in tests/test_casing.py.
 """
 from collections import Counter
 
@@ -22,9 +24,23 @@ FINAL_PUNCT = ".。।။"
 SEAM = Counter()
 
 
-def copa_text(premise, question, choice):
+# Turkish has dotted and dotless i: capital I lowercases to ı and İ to i. Python's default rule gives
+# "i" and "i̇" (i plus a combining dot above) instead.
+TURKISH_LOWER = {"I": "ı", "İ": "i"}
+
+
+def lower_first(s, lang=None):
+    """Lowercase the first character of s, with Turkish rules when lang is "tr"."""
+    if not s:
+        return s
+    if lang == "tr" and s[0] in TURKISH_LOWER:
+        return TURKISH_LOWER[s[0]] + s[1:]
+    return s[0].lower() + s[1:]
+
+
+def copa_text(premise, question, choice, lang=None):
     conn = " because " if question == "cause" else " so "
-    return premise.rstrip().rstrip(FINAL_PUNCT) + conn, choice[0].lower() + choice[1:]
+    return premise.rstrip().rstrip(FINAL_PUNCT) + conn, lower_first(choice, lang)
 
 
 def encode_pair(tok, prompt, option):

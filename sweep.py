@@ -3,6 +3,8 @@ Checkpointed: every score writes to {RESULTS_DIR}/{model}.json immediately; reru
 
 v2 (Nov 2026): token-level prompt/option split (common.encode_pair); script-aware premise punctuation;
 results go to results_v2/ by default, so the v1 files in results/ stay exactly as they were.
+v5 (Dec 2026): XCOPA answers are lowercased with the language's own rules (common.lower_first), which
+changes Turkish only; rerun_tr.py redoes the Turkish scores into results_v3/.
 Environment: RESULTS_DIR (default results_v2); XSC_N (default 500; "all" for the full eval split);
 HF_TOKEN (optional; every model and dataset here is public)."""
 import torch, json, os
@@ -44,12 +46,12 @@ def run_xcopa(tok, mdl, lang, k, seed):
     test, val = list(d["test"]), list(d["validation"])
     shots = ""
     for s in pick(val, k, seed):
-        p, c = copa_text(s["premise"], s["question"], s["choice1"] if s["label"] == 0 else s["choice2"])
+        p, c = copa_text(s["premise"], s["question"], s["choice1"] if s["label"] == 0 else s["choice2"], lang)
         shots += p + c + "\n\n"
     correct = 0
     for it in test:
-        p, c1 = copa_text(it["premise"], it["question"], it["choice1"])
-        _, c2 = copa_text(it["premise"], it["question"], it["choice2"])
+        p, c1 = copa_text(it["premise"], it["question"], it["choice1"], lang)
+        _, c2 = copa_text(it["premise"], it["question"], it["choice2"], lang)
         pred = 0 if score(tok, mdl, shots + p, c1) > score(tok, mdl, shots + p, c2) else 1
         correct += int(pred == it["label"])
     return round(correct / len(test) * 100, 2)
