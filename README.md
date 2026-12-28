@@ -64,4 +64,4 @@ v2 rerun (November 2026): float16 on NVIDIA T4, L4 and A100 GPUs in Google Colab
 
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE).

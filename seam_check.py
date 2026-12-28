@@ -20,7 +20,7 @@ def pairs():
     for lang in XCOPA_LANGS:
         for it in load_dataset("cambridgeltl/xcopa", lang)["test"]:
             for ch in ("choice1", "choice2"):
-                p, c = copa_text(it["premise"], it["question"], it[ch]); yield "xcopa", lang, p, c
+                p, c = copa_text(it["premise"], it["question"], it[ch], lang); yield "xcopa", lang, p, c
     for lang in XSC_LANGS:
         for it in load_dataset("juletxara/xstory_cloze", lang)["eval"]:
             story = " ".join(it[f"input_sentence_{i}"] for i in range(1, 5)) + " "
